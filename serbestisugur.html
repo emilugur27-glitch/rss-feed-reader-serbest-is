@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frontpage — RSS &amp; Atom Feed Reader</title>
+  <style>
+    :root {
+      --color-bg-primary: #ffffff;
+      --color-bg-secondary: #f8f9fb;
+      --color-bg-tertiary: #f1f3f6;
+      --color-surface: #ffffff;
+      --color-border: #e5e7eb;
+      --color-border-subtle: #eef0f4;
+
+      --color-text-primary: #111827;
+      --color-text-secondary: #6b7280;
+      --color-text-tertiary: #9ca3af;
+
+      --color-accent: #2563eb;
+      --color-accent-hover: #1d4ed8;
+      --color-accent-subtle: #eff6ff;
+
+      --color-success: #16a34a;
+      --color-warning: #d97706;
+      --color-error: #dc2626;
+      --color-unread-indicator: #2563eb;
+
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Georgia', 'Charter', serif;
+
+      --sidebar-width: 15.5rem;
+      --page-max-width: 85rem;
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-lg: 0 12px 28px rgba(16, 24, 40, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--color-bg-secondary);
+      color: var(--color-text-primary);
+      line-height: 1.5;
+    }
+
+    /* TOP NAVBAR */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--color-bg-primary);
+      border-bottom: 1px solid var(--color-border);
+      height: 54px;
+      display: flex;
+      align-items: center;
+    }
+
+    .topnav-inner {
+      width: 100%;
+      max-width: var(--page-max-width);
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--color-text-primary);
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background-color: var(--color-accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .top-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-tab {
+      background: none;
+      border: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+
+    .top-tab:hover {
+      background-color: var(--color-bg-tertiary);
+      color: var(--color-text-primary);
+    }
+
+    .top-tab.active {
+      background-color: var(--color-bg-tertiary);
+      color: var(--color-text-primary);
+      font-weight: 600;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 230px;
+      height: 32px;
+      padding: 0 34px 0 10px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--color-bg-secondary);
+      font-size: 12.5px;
+      color: var(--color-text-primary);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      background-color: #ffffff;
+    }
+
+    .search-shortcut {
+      position: absolute;
+      right: 8px;
+      font-size: 10px;
+      color: var(--color-text-tertiary);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      padding: 0 4px;
+      background-color: #ffffff;
+    }
+
+    .icon-square-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background-color: #ffffff;
+      color: var(--color-text-primary);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-square-btn:hover {
+      background-color: var(--color-bg-tertiary);
+    }
+
+    .avatar-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      border: none;
+      background-color: #6366f1;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* APP SHELL */
+    .app-shell {
+      max-width: var(--page-max-width);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      min-height: calc(100vh - 54px);
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      background-color: var(--color-bg-primary);
+      border-right: 1px solid var(--color-border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .side-group + .side-group {
+      margin-top: 14px;
+    }
+
+    .side-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--color-text-tertiary);
+      padding: 6px 10px;
+      text-transform: uppercase;
+    }
+
+    .side-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--color-text-primary);
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .side-item:hover {
+      background-color: var(--color-bg-secondary);
+    }
+
+    .side-item.active {
+      background-color: var(--color-accent-subtle);
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    .side-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .side-item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-count {
+      font-size: 11.5px;
+      color: var(--color-text-tertiary);
+    }
+
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .feed-mini-badge {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .health-footer {
+      border-top: 1px solid var(--color-border-subtle);
+      padding: 10px 10px 4px;
+      font-size: 11.5px;
+      color: var(--color-success);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    /* MAIN FEED COLUMN */
+    .main-col {
+      background-color: var(--color-bg-primary);
+      padding: 18px 24px 48px;
+    }
+
+    .feed-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .feed-heading-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .feed-heading {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+
+    .unread-sub {
+      font-size: 12px;
+      color: var(--color-text-tertiary);
+    }
+
+    .feed-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background-color: #ffffff;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+
+    .seg-btn + .seg-btn {
+      border-left: 1px solid var(--color-border);
+    }
+
+    .seg-btn.active {
+      background-color: var(--color-bg-tertiary);
+      color: var(--color-text-primary);
+      font-weight: 600;
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--color-border);
+      background-color: #ffffff;
+      color: var(--color-text-primary);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:hover {
+      background-color: var(--color-bg-secondary);
+    }
+
+    .new-items-banner {
+      width: 100%;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #dbeafe;
+      background-color: #f8faff;
+      color: var(--color-accent);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .section-day {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      margin: 8px 0 6px;
+    }
+
+    .items-stack {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .items-stack.grid-mode {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .story-row {
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--color-border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .items-stack.grid-mode .story-row {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background-color: #ffffff;
+    }
+
+    .story-row.read {
+      opacity: 0.72;
+    }
+
+    .story-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--color-text-tertiary);
+    }
+
+    .unread-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--color-unread-indicator);
+      display: inline-block;
+      margin-right: 2px;
+    }
+
+    .story-row.read .unread-dot {
+      opacity: 0;
+    }
+
+    .story-source {
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .story-title-btn {
+      background: none;
+      border: none;
+      text-align: left;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .story-title-btn:hover {
+      color: var(--color-accent);
+    }
+
+    .story-summary {
+      font-size: 12.5px;
+      color: var(--color-text-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .story-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      gap: 8px;
+    }
+
+    .cat-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .pill-design { background-color: #fdf2f8; color: #db2777; }
+    .pill-backend { background-color: #fffbeb; color: #d97706; }
+    .pill-ai { background-color: #f3e8ff; color: #7e22ce; }
+    .pill-frontend { background-color: #eff6ff; color: #2563eb; }
+    .pill-tech { background-color: #ecfdf5; color: #059669; }
+
+    .story-mini-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .link-mini {
+      background: none;
+      border: none;
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .link-mini:hover {
+      color: var(--color-text-primary);
+    }
+
+    /* DIGEST & DISCOVER PANELS */
+    .panel-box {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background-color: var(--color-bg-secondary);
+      margin-bottom: 14px;
+    }
+
+    .panel-box h2 {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .panel-box p {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background-color: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      font-size: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .form-row input, .form-row select, .form-row textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .search-input {
+        width: 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="topnav-inner">
+      <div class="nav-left">
+        <button id="brand-home" type="button" class="brand-link">
+          <span class="brand-icon">F</span>
+          <span>Frontpage</span>
+        </button>
+        <nav class="top-tabs" aria-label="Primary Navigation">
+          <button type="button" class="top-tab active" data-top-tab="feed">Feed</button>
+          <button type="button" class="top-tab" data-top-tab="digest">Digest</button>
+          <button type="button" class="top-tab" data-top-tab="discover">Discover</button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <div class="search-wrap">
+          <input id="search-input" type="search" class="search-input" placeholder="Search articles..." aria-label="Search articles" />
+          <span class="search-shortcut">/</span>
+        </div>
+        <button id="btn-add-feed" type="button" class="icon-square-btn" title="Add feed" aria-label="Add feed">+</button>
+        <button id="btn-profile-opml" type="button" class="avatar-btn" title="OPML &amp; Storage">MS</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Feeds and Categories">
+      <div>
+        <div class="side-group">
+          <button id="nav-all-items" type="button" class="side-item active">
+            <span class="side-item-left">
+              <span>✉</span>
+              <span class="side-item-title">All Items</span>
+            </span>
+            <span id="count-all" class="side-count">0</span>
+          </button>
+          <button id="nav-saved-items" type="button" class="side-item">
+            <span class="side-item-left">
+              <span>🔖</span>
+              <span class="side-item-title">Saved</span>
+            </span>
+            <span id="count-saved" class="side-count">0</span>
+          </button>
+        </div>
+
+        <div class="side-group">
+          <div class="side-label">Categories</div>
+          <div id="category-tree"></div>
+        </div>
+      </div>
+
+      <div id="health-status-bar" class="health-footer">
+        <span>✓</span>
+        <span id="health-text">All feeds healthy</span>
+      </div>
+    </aside>
+
+    <main class="main-col">
+      <!-- FEED VIEW -->
+      <section id="view-feed">
+        <div class="feed-top-bar">
+          <div class="feed-heading-wrap">
+            <h1 id="feed-heading" class="feed-heading">All Items</h1>
+            <span id="feed-unread-label" class="unread-sub">0 unread</span>
+          </div>
+
+          <div class="feed-controls">
+            <div class="seg-group" role="group" aria-label="Layout mode">
+              <button id="layout-list-btn" type="button" class="seg-btn active" title="List view">☰</button>
+              <button id="layout-grid-btn" type="button" class="seg-btn" title="Card view">⊞</button>
+            </div>
+            <button id="sort-toggle-btn" type="button" class="ctrl-btn">↗ Newest</button>
+            <button id="refresh-btn" type="button" class="ctrl-btn">↻ Refresh</button>
+            <button id="mark-all-btn" type="button" class="ctrl-btn">Mark all read</button>
+          </div>
+        </div>
+
+        <button id="new-items-banner" type="button" class="new-items-banner hidden">
+          ↑ 5 new items since your last visit
+        </button>
+
+        <div class="section-day">TODAY</div>
+        <div id="articles-list" class="items-stack"></div>
+      </section>
+
+      <!-- DIGEST VIEW -->
+      <section id="view-digest" class="hidden">
+        <div class="panel-box">
+          <h2>Daily Digest — What Did You Miss?</h2>
+          <p>Top unread highlights across your categories so you can catch up quickly.</p>
+        </div>
+        <div id="digest-list" class="items-stack"></div>
+      </section>
+
+      <!-- DISCOVER VIEW -->
+      <section id="view-discover" class="hidden">
+        <div class="panel-box">
+          <h2>Curated Feeds (19 Sources Across 5 Categories)</h2>
+          <p>Click any feed below to filter or subscribe in your dashboard.</p>
+        </div>
+        <div id="discover-list" class="items-stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADD FEED MODAL -->
+  <div id="add-feed-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Add RSS / Atom Feed</h2>
+        <button id="close-add-feed" type="button" class="ctrl-btn">✕</button>
+      </div>
+      <form id="add-feed-form">
+        <label class="form-row">
+          <span>Feed Title</span>
+          <input id="new-feed-title" type="text" required placeholder="e.g. CSS-Tricks" />
+        </label>
+        <label class="form-row">
+          <span>Feed URL</span>
+          <input id="new-feed-url" type="url" required placeholder="https://example.com/feed.xml" />
+        </label>
+        <label class="form-row">
+          <span>Category</span>
+          <select id="new-feed-category">
+            <option value="Frontend">Frontend</option>
+            <option value="Design">Design</option>
+            <option value="Backend & DevOps">Backend &amp; DevOps</option>
+            <option value="General Tech">General Tech</option>
+            <option value="AI & ML">AI &amp; ML</option>
+          </select>
+        </label>
+        <div class="modal-foot">
+          <button type="button" id="cancel-add-feed" class="ctrl-btn">Cancel</button>
+          <button type="submit" class="ctrl-btn" style="background:#2563eb;color:#fff;border-color:#2563eb;">Save Feed</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- READER / OPML MODAL -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="info-modal-title">Article Reader</h2>
+        <button id="close-info-modal" type="button" class="ctrl-btn">✕</button>
+      </div>
+      <div id="info-modal-body"></div>
+      <div class="modal-foot">
+        <button id="done-info-modal" type="button" class="ctrl-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "frontpage_visual_clone_v1";
+
+    const CATEGORY_META = {
+      Frontend: { color: "#10b981", pill: "pill-frontend", badgeBg: "#2563eb", code: "FE" },
+      Design: { color: "#ec4899", pill: "pill-design", badgeBg: "#db2777", code: "DS" },
+      "Backend & DevOps": { color: "#f59e0b", pill: "pill-backend", badgeBg: "#d97706", code: "BE" },
+      "General Tech": { color: "#3b82f6", pill: "pill-tech", badgeBg: "#059669", code: "GT" },
+      "AI & ML": { color: "#8b5cf6", pill: "pill-ai", badgeBg: "#7e22ce", code: "AI" }
+    };
+
+    const INITIAL_FEEDS = [
+      { id: "css-tricks", title: "CSS-Tricks", category: "Frontend", url: "https://css-tricks.com/feed/", status: "active" },
+      { id: "smashing", title: "Smashing Mag", category: "Frontend", url: "https://www.smashingmagazine.com/feed/", status: "active" },
+      { id: "josh-comeau", title: "Josh Comeau", category: "Frontend", url: "https://www.joshwcomeau.com/rss.xml", status: "active" },
+      { id: "kent-dodds", title: "Kent C. Dodds", category: "Frontend", url: "https://kentcdodds.com/blog/rss.xml", status: "active" },
+      { id: "web-dev", title: "web.dev", category: "Frontend", url: "https://web.dev/feed.xml", status: "active" },
+      { id: "mdn-blog", title: "MDN Blog", category: "Frontend", url: "https://developer.mozilla.org/en-US/blog/rss.xml", status: "active" },
+
+      { id: "sidebar-io", title: "Sidebar.io", category: "Design", url: "https://sidebar.io/feed.xml", status: "active" },
+      { id: "nngroup", title: "NN Group", category: "Design", url: "https://www.nngroup.com/feed/rss/", status: "active" },
+      { id: "figma-blog", title: "Figma Blog", category: "Design", url: "https://www.figma.com/blog/feed/", status: "active" },
+      { id: "ux-collective", title: "UX Collective", category: "Design", url: "https://uxdesign.cc/feed", status: "active" },
+      { id: "alistapart", title: "A List Apart", category: "Design", url: "https://alistapart.com/main/feed/", status: "stale" },
+
+      { id: "cloudflare", title: "Cloudflare Blog", category: "Backend & DevOps", url: "https://blog.cloudflare.com/rss/", status: "active" },
+      { id: "vercel", title: "Vercel Blog", category: "Backend & DevOps", url: "https://vercel.com/atom", status: "active" },
+      { id: "github-blog", title: "The GitHub Blog", category: "Backend & DevOps", url: "https://github.blog/feed/", status: "active" },
+      { id: "netlify", title: "Netlify Blog", category: "Backend & DevOps", url: "https://www.netlify.com/blog/index.xml", status: "active" },
+
+      { id: "pragmatic", title: "The Pragmatic Engineer", category: "General Tech", url: "https://blog.pragmaticengineer.com/rss/", status: "active" },
+      { id: "hn-best", title: "Hacker News Best", category: "General Tech", url: "https://hnrss.org/best", status: "active" },
+
+      { id: "simon-willison", title: "Simon Willison", category: "AI & ML", url: "https://simonwillison.net/atom/everything/", status: "active" },
+      { id: "huggingface", title: "Hugging Face Blog", category: "AI & ML", url: "https://huggingface.co/blog/feed.xml", status: "active" }
+    ];
+
+    const INITIAL_ARTICLES = [
+      {
+        id: "a1",
+        feedId: "smashing",
+        source: "Smashing Magazine",
+        category: "Design",
+        timeAgo: "2h ago",
+        ts: 6,
+        title: "Practical Guide To Designing For Colorblind Users",
+        summary: "Color blindness affects roughly 8% of men and 0.5% of women worldwide. Yet most interfaces rely heavily on color to convey meaning, status, and hierarchy. Here's how to design interfaces that work for everyone without sacrificing visual richness.",
+        body: "Color blindness affects roughly 8% of men and 0.5% of women worldwide. Pairing color indicators with icons, clear borders, and strong text contrast ensures every user can parse status without guesswork.",
+        read: false,
+        saved: true
+      },
+      {
+        id: "a2",
+        feedId: "cloudflare",
+        source: "Cloudflare Blog",
+        category: "Backend & DevOps",
+        timeAgo: "3h ago",
+        ts: 5,
+        title: "How We Reduced P99 Latency by 60% with Edge-First Caching",
+        summary: "Our engineering team spent the last quarter rethinking how we cache at the edge. The result: dramatically lower tail latency for our most demanding customers, and lessons applicable to any distributed system.",
+        body: "By moving cache validation closer to edge nodes and respecting cache control and ETag headers, tail latency dropped significantly across high-traffic regions.",
+        read: false,
+        saved: false
+      },
+      {
+        id: "a3",
+        feedId: "simon-willison",
+        source: "Simon Willison",
+        category: "AI & ML",
+        timeAgo: "4h ago",
+        ts: 4,
+        title: "Building Effective RAG Systems: What Actually Works in Production",
+        summary: "After months of experimenting with retrieval-augmented generation in real applications, here's what I've learned about chunking strategies, embedding models, and the surprising importance of metadata filtering.",
+        body: "Production retrieval quality depends heavily on clean document structure, sensible chunk boundaries, and filtering by metadata before ranking candidates.",
+        read: false,
+        saved: true
+      },
+      {
+        id: "a4",
+        feedId: "josh-comeau",
+        source: "Josh Comeau",
+        category: "Frontend",
+        timeAgo: "5h ago",
+        ts: 3,
+        title: "The Surprising Truth About CSS Container Queries",
+        summary: "Container queries have been available for a while now, but most developers are still using them like media queries with a different syntax. There's a much more powerful mental model that unlocks truly reusable components.",
+        body: "Container queries allow components to adapt to their own container's inline size rather than the global viewport, making multi-column sidebars and cards much cleaner.",
+        read: false,
+        saved: false
+      },
+      {
+        id: "a5",
+        feedId: "web-dev",
+        source: "web.dev",
+        category: "Frontend",
+        timeAgo: "6h ago",
+        ts: 2,
+        title: "Baseline 2026: Interoperable Web Platform Features",
+        summary: "A practical look at newly interoperable browser capabilities, responsive layout primitives, and performance best practices.",
+        body: "Standard web platform features reduce external dependencies and keep bundles lightweight across desktop and mobile browsers.",
+        read: true,
+        saved: false
+      },
+      {
+        id: "a6",
+        feedId: "pragmatic",
+        source: "The Pragmatic Engineer",
+        category: "General Tech",
+        timeAgo: "7h ago",
+        ts: 1,
+        title: "How High-Trust Engineering Teams Ship Calmly",
+        summary: "Clear ownership, predictable release cadences, and focused reading habits help engineers stay sharp without burnout.",
+        body: "Curating your own chronological feeds instead of chasing noisy timelines creates a calmer daily workflow.",
+        read: false,
+        saved: false
+      }
+    ];
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.feeds && parsed.articles) return parsed;
+        }
+      } catch (_) {}
+      return {
+        feeds: INITIAL_FEEDS,
+        articles: INITIAL_ARTICLES
+      };
+    }
+
+    const persisted = loadAppState();
+    const state = {
+      topTab: "feed",
+      filterMode: "ALL", // ALL | SAVED | CATEGORY | FEED
+      selectedCategory: null,
+      selectedFeedId: null,
+      search: "",
+      sortNewest: true,
+      gridView: false,
+      showNewBanner: true,
+      feeds: persisted.feeds,
+      articles: persisted.articles
+    };
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ feeds: state.feeds, articles: state.articles }));
+      } catch (_) {}
+    }
+
+    function getFilteredArticles() {
+      const q = state.search.trim().toLowerCase();
+      const list = state.articles.filter((a) => {
+        if (state.filterMode === "SAVED" && !a.saved) return false;
+        if (state.filterMode === "CATEGORY" && a.category !== state.selectedCategory) return false;
+        if (state.filterMode === "FEED" && a.feedId !== state.selectedFeedId) return false;
+        if (q) {
+          return (
+            a.title.toLowerCase().includes(q) ||
+            a.summary.toLowerCase().includes(q) ||
+            a.source.toLowerCase().includes(q) ||
+            a.category.toLowerCase().includes(q)
+          );
+        }
+        return true;
+      });
+
+      return list.sort((a, b) => (state.sortNewest ? b.ts - a.ts : a.ts - b.ts));
+    }
+
+    function renderSidebar() {
+      const allCount = state.articles.length;
+      const savedCount = state.articles.filter((a) => a.saved).length;
+      document.getElementById("count-all").textContent = String(allCount);
+      document.getElementById("count-saved").textContent = String(savedCount);
+
+      const navAll = document.getElementById("nav-all-items");
+      const navSaved = document.getElementById("nav-saved-items");
+      navAll.classList.toggle("active", state.filterMode === "ALL");
+      navSaved.classList.toggle("active", state.filterMode === "SAVED");
+
+      const categoryTree = document.getElementById("category-tree");
+      categoryTree.innerHTML = "";
+
+      const categories = Object.keys(CATEGORY_META);
+      categories.forEach((cat) => {
+        const meta = CATEGORY_META[cat];
+        const catUnread = state.articles.filter((a) => a.category === cat && !a.read).length;
+
+        const catBtn = document.createElement("button");
+        catBtn.type = "button";
+        catBtn.className = `side-item ${state.filterMode === "CATEGORY" && state.selectedCategory === cat ? "active" : ""}`;
+        catBtn.innerHTML = `
+          <span class="side-item-left">
+            <span class="cat-dot" style="background:${meta.color}"></span>
+            <span class="side-item-title">${cat}</span>
+          </span>
+          <span class="side-count">${catUnread}</span>
+        `;
+        catBtn.addEventListener("click", () => {
+          state.topTab = "feed";
+          state.filterMode = "CATEGORY";
+          state.selectedCategory = cat;
+          state.selectedFeedId = null;
+          renderAll();
+        });
+        categoryTree.appendChild(catBtn);
+
+        const feedsInCat = state.feeds.filter((f) => f.category === cat);
+        feedsInCat.forEach((feed) => {
+          const feedUnread = state.articles.filter((a) => a.feedId === feed.id && !a.read).length;
+          const fBtn = document.createElement("button");
+          fBtn.type = "button";
+          fBtn.className = `side-item ${state.filterMode === "FEED" && state.selectedFeedId === feed.id ? "active" : ""}`;
+          fBtn.style.paddingLeft = "22px";
+          fBtn.innerHTML = `
+            <span class="side-item-left">
+              <span class="feed-mini-badge" style="background:${meta.badgeBg}">${meta.code}</span>
+              <span class="side-item-title">${feed.title}</span>
+            </span>
+            <span class="side-count">${feedUnread}</span>
+          `;
+          fBtn.addEventListener("click", () => {
+            state.topTab = "feed";
+            state.filterMode = "FEED";
+            state.selectedFeedId = feed.id;
+            state.selectedCategory = cat;
+            renderAll();
+          });
+          categoryTree.appendChild(fBtn);
+        });
+      });
+
+      const errorCount = state.feeds.filter((f) => f.status === "error").length;
+      const healthEl = document.getElementById("health-status-bar");
+      const healthText = document.getElementById("health-text");
+      if (errorCount === 0) {
+        healthEl.style.color = "var(--color-success)";
+        healthText.textContent = "All feeds healthy";
+      } else {
+        healthEl.style.color = "var(--color-error)";
+        healthText.textContent = `${errorCount} feed needs attention`;
+      }
+    }
+
+    function openArticleModal(article) {
+      article.read = true;
+      persist();
+      renderAll();
+
+      document.getElementById("info-modal-title").textContent = article.title;
+      document.getElementById("info-modal-body").innerHTML = `
+        <p style="font-size:12px;color:#6b7280;margin-bottom:10px;">${article.source} • ${article.category} • ${article.timeAgo}</p>
+        <p style="font-size:14px;color:#111827;line-height:1.6;">${article.body}</p>
+      `;
+      document.getElementById("info-modal").classList.remove("hidden");
+    }
+
+    function renderFeed() {
+      const items = getFilteredArticles();
+      const totalUnread = state.articles.filter((a) => !a.read).length;
+
+      let heading = "All Items";
+      if (state.filterMode === "SAVED") heading = "Saved";
+      else if (state.filterMode === "CATEGORY") heading = state.selectedCategory;
+      else if (state.filterMode === "FEED") {
+        const f = state.feeds.find((x) => x.id === state.selectedFeedId);
+        heading = f ? f.title : "Feed";
+      }
+
+      document.getElementById("feed-heading").textContent = heading;
+      document.getElementById("feed-unread-label").textContent = `${totalUnread} unread`;
+      document.getElementById("sort-toggle-btn").textContent = state.sortNewest ? "↗ Newest" : "↙ Oldest";
+
+      const listEl = document.getElementById("articles-list");
+      listEl.classList.toggle("grid-mode", state.gridView);
+      document.getElementById("layout-list-btn").classList.toggle("active", !state.gridView);
+      document.getElementById("layout-grid-btn").classList.toggle("active", state.gridView);
+
+      const banner = document.getElementById("new-items-banner");
+      banner.classList.toggle("hidden", !state.showNewBanner || state.filterMode !== "ALL");
+
+      listEl.innerHTML = "";
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="story-row"><p class="story-summary">No matching articles found.</p></div>`;
+        return;
+      }
+
+      items.forEach((a) => {
+        const meta = CATEGORY_META[a.category] || CATEGORY_META.Frontend;
+        const row = document.createElement("article");
+        row.className = `story-row ${a.read ? "read" : ""}`;
+        row.innerHTML = `
+          <div class="story-meta">
+            <span class="unread-dot"></span>
+            <span class="feed-mini-badge" style="background:${meta.badgeBg}">${meta.code}</span>
+            <span class="story-source">${a.source}</span>
+            <span>•</span>
+            <span>${a.timeAgo}</span>
+          </div>
+          <button type="button" class="story-title-btn" data-open="${a.id}">${a.title}</button>
+          <p class="story-summary">${a.summary}</p>
+          <div class="story-footer">
+            <span class="cat-pill ${meta.pill}">${a.category}</span>
+            <div class="story-mini-actions">
+              <button type="button" class="link-mini" data-toggle-read="${a.id}">${a.read ? "Mark unread" : "Mark read"}</button>
+              <button type="button" class="link-mini" data-toggle-save="${a.id}">${a.saved ? "Saved ★" : "Save ☆"}</button>
+            </div>
+          </div>
+        `;
+
+        row.querySelector(`[data-open="${a.id}"]`).addEventListener("click", () => openArticleModal(a));
+        row.querySelector(`[data-toggle-read="${a.id}"]`).addEventListener("click", () => {
+          a.read = !a.read;
+          persist();
+          renderAll();
+        });
+        row.querySelector(`[data-toggle-save="${a.id}"]`).addEventListener("click", () => {
+          a.saved = !a.saved;
+          persist();
+          renderAll();
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderDigest() {
+      const digestList = document.getElementById("digest-list");
+      digestList.innerHTML = "";
+      const highlights = state.articles.filter((a) => !a.read).slice(0, 4);
+      highlights.forEach((a) => {
+        const meta = CATEGORY_META[a.category] || CATEGORY_META.Frontend;
+        const div = document.createElement("article");
+        div.className = "story-row";
+        div.innerHTML = `
+          <div class="story-meta"><span class="story-source">${a.source}</span><span>•</span><span>${a.timeAgo}</span></div>
+          <button type="button" class="story-title-btn">${a.title}</button>
+          <p class="story-summary">${a.summary}</p>
+          <div class="story-footer"><span class="cat-pill ${meta.pill}">${a.category}</span></div>
+        `;
+        div.querySelector(".story-title-btn").addEventListener("click", () => openArticleModal(a));
+        digestList.appendChild(div);
+      });
+    }
+
+    function renderDiscover() {
+      const discoverList = document.getElementById("discover-list");
+      discoverList.innerHTML = "";
+      state.feeds.forEach((f) => {
+        const meta = CATEGORY_META[f.category] || CATEGORY_META.Frontend;
+        const div = document.createElement("div");
+        div.className = "story-row";
+        div.innerHTML = `
+          <div class="story-meta">
+            <span class="feed-mini-badge" style="background:${meta.badgeBg}">${meta.code}</span>
+            <span class="story-source">${f.title}</span>
+            <span>•</span>
+            <span class="cat-pill ${meta.pill}">${f.category}</span>
+          </div>
+          <p class="story-summary">${f.url}</p>
+        `;
+        discoverList.appendChild(div);
+      });
+    }
+
+    function renderTopTabs() {
+      document.querySelectorAll(".top-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.topTab === state.topTab);
+      });
+      document.getElementById("view-feed").classList.toggle("hidden", state.topTab !== "feed");
+      document.getElementById("view-digest").classList.toggle("hidden", state.topTab !== "digest");
+      document.getElementById("view-discover").classList.toggle("hidden", state.topTab !== "discover");
+      if (state.topTab === "digest") renderDigest();
+      if (state.topTab === "discover") renderDiscover();
+    }
+
+    function renderAll() {
+      renderTopTabs();
+      renderSidebar();
+      renderFeed();
+    }
+
+    // Event bindings
+    document.querySelectorAll(".top-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.topTab = btn.dataset.topTab;
+        renderAll();
+      });
+    });
+
+    document.getElementById("brand-home").addEventListener("click", () => {
+      state.topTab = "feed";
+      state.filterMode = "ALL";
+      state.selectedCategory = null;
+      state.selectedFeedId = null;
+      renderAll();
+    });
+
+    document.getElementById("nav-all-items").addEventListener("click", () => {
+      state.topTab = "feed";
+      state.filterMode = "ALL";
+      renderAll();
+    });
+
+    document.getElementById("nav-saved-items").addEventListener("click", () => {
+      state.topTab = "feed";
+      state.filterMode = "SAVED";
+      renderAll();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderFeed();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== document.getElementById("search-input")) {
+        e.preventDefault();
+        document.getElementById("search-input").focus();
+      }
+    });
+
+    document.getElementById("layout-list-btn").addEventListener("click", () => {
+      state.gridView = false;
+      renderFeed();
+    });
+
+    document.getElementById("layout-grid-btn").addEventListener("click", () => {
+      state.gridView = true;
+      renderFeed();
+    });
+
+    document.getElementById("sort-toggle-btn").addEventListener("click", () => {
+      state.sortNewest = !state.sortNewest;
+      renderFeed();
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      state.showNewBanner = false;
+      renderFeed();
+    });
+
+    document.getElementById("new-items-banner").addEventListener("click", () => {
+      state.showNewBanner = false;
+      renderFeed();
+    });
+
+    document.getElementById("mark-all-btn").addEventListener("click", () => {
+      state.articles.forEach((a) => { a.read = true; });
+      persist();
+      renderAll();
+    });
+
+    document.getElementById("btn-add-feed").addEventListener("click", () => {
+      document.getElementById("add-feed-form").reset();
+      document.getElementById("add-feed-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("close-add-feed").addEventListener("click", () => {
+      document.getElementById("add-feed-modal").classList.add("hidden");
+    });
+
+    document.getElementById("cancel-add-feed").addEventListener("click", () => {
+      document.getElementById("add-feed-modal").classList.add("hidden");
+    });
+
+    document.getElementById("add-feed-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("new-feed-title").value.trim();
+      const url = document.getElementById("new-feed-url").value.trim();
+      const category = document.getElementById("new-feed-category").value;
+      const id = "f-" + Date.now();
+
+      state.feeds.push({ id, title, category, url, status: "active" });
+      state.articles.unshift({
+        id: "a-" + Date.now(),
+        feedId: id,
+        source: title,
+        category,
+        timeAgo: "Just now",
+        ts: Date.now(),
+        title: `${title} — Subscribed Feed`,
+        summary: `Subscribed to ${url} under ${category}.`,
+        body: `Feed ${title} (${url}) has been added to your ${category} category.`,
+        read: false,
+        saved: false
+      });
+
+      persist();
+      document.getElementById("add-feed-modal").classList.add("hidden");
+      renderAll();
+    });
+
+    document.getElementById("btn-profile-opml").addEventListener("click", () => {
+      document.getElementById("info-modal-title").textContent = "OPML & Reset";
+      document.getElementById("info-modal-body").innerHTML = `
+        <p style="font-size:13px;color:#4b5563;margin-bottom:10px;">Active feeds: ${state.feeds.length} • Articles: ${state.articles.length}</p>
+        <button id="reset-storage-btn" type="button" class="ctrl-btn">Reset Demo Data</button>
+      `;
+      document.getElementById("info-modal").classList.remove("hidden");
+      document.getElementById("reset-storage-btn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+    });
+
+    document.getElementById("close-info-modal").addEventListener("click", () => {
+      document.getElementById("info-modal").classList.add("hidden");
+    });
+    document.getElementById("done-info-modal").addEventListener("click", () => {
+      document.getElementById("info-modal").classList.add("hidden");
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
